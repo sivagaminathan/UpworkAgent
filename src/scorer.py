@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from src.mcp_client import open_upwork_session
 
 MODEL = "gemini-4-hydrogen"
-TIMEOUT_MS = 45_000
+TIMEOUT_MS = 20_000
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_PROFILE_PATH = ROOT_DIR / "profile.yaml"
 
@@ -158,6 +158,7 @@ async def fetch_live_jobs(
     smart_search: bool,
 ) -> list[dict[str, Any]]:
     """Fetch read-only job postings from Upwork MCP using org_uid."""
+    print("Fetching jobs from Upwork MCP...", flush=True)
     async with open_upwork_session() as session:
         accounts_res = await session.call_tool("upwork__list_accounts", {})
         accounts_data = _extract_tool_json(accounts_res)
@@ -258,35 +259,43 @@ def score_jobs(
     jobs: list[dict[str, Any]],
     profile: dict[str, Any],
     use_mock: bool = False,
+    no_llm: bool = False,
 ) -> list[ScoredJob]:
-    """Score and rank all fetched jobs, falling back gracefully on Gemini 504/timeout."""
+    """Score and rank all fetched jobs, failing fast to local heuristic on 429/504."""
+    llm_disabled = use_mock or no_llm
     client: genai.Client | None = None
-    if not use_mock:
+    if not llm_disabled:
         load_dotenv(ROOT_DIR / ".env", override=True)
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
         if not api_key:
-            raise RuntimeError("GEMINI_API_KEY is not set in .env (or pass --mock).")
+            raise RuntimeError("GEMINI_API_KEY is not set in .env (or pass --mock / --no-llm).")
         client = genai.Client(
             api_key=api_key,
             http_options=genai_types.HttpOptions(timeout=TIMEOUT_MS),
         )
 
     scored: list[ScoredJob] = []
-    for job in jobs:
+    total = len(jobs)
+    for idx, job in enumerate(jobs, start=1):
         job_id = str(job.get("id") or job.get("job_id") or job.get("uid") or "unknown")
         title = str(job.get("title") or "Untitled")
         budget_or_rate = _format_budget_or_rate(job)
+        print(f"Scoring job {idx}/{total}: {job_id}...", flush=True)
 
-        if use_mock or client is None:
+        if use_mock:
             evaluation = _fallback_score_job(job, profile, "[Mock heuristic]")
+        elif llm_disabled or client is None:
+            evaluation = _fallback_score_job(job, profile, "[Local heuristic]")
         else:
             try:
                 evaluation = score_job_with_gemini(client, job, profile)
             except (genai_errors.ServerError, genai_errors.APIError, TimeoutError) as exc:
+                llm_disabled = True
                 print(
-                    f"Warning: Gemini scoring failed for {job_id} ({exc}). "
-                    "Using local fallback heuristic.",
+                    f"Warning: Gemini scoring failed on {job_id} ({exc}). "
+                    "Disabling LLM calls for the rest of this run; using local heuristic.",
                     file=sys.stderr,
+                    flush=True,
                 )
                 evaluation = _fallback_score_job(job, profile, "[Gemini fallback]")
 
@@ -340,6 +349,11 @@ def main() -> int:
         action="store_true",
         help="Run with mock jobs and local heuristic scoring (no network/Gemini required).",
     )
+    parser.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="Skip Gemini calls and score immediately with the local heuristic.",
+    )
     args = parser.parse_args()
 
     profile = load_profile()
@@ -355,7 +369,7 @@ def main() -> int:
             )
         )
 
-    scored = score_jobs(jobs=jobs, profile=profile, use_mock=args.mock)
+    scored = score_jobs(jobs=jobs, profile=profile, use_mock=args.mock, no_llm=args.no_llm)
     print_ranked_table(scored)
     return 0
 

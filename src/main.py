@@ -158,6 +158,11 @@ def main() -> int:
         action="store_true",
         help="Run the entire flow offline with mock data (never touches Upwork).",
     )
+    parser.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="Skip Gemini calls and use local heuristic/template immediately.",
+    )
     args = parser.parse_args()
 
     profile = load_profile()
@@ -177,7 +182,12 @@ def main() -> int:
                 )
             )
         )
-        scored = score_jobs(jobs=jobs, profile=profile, use_mock=args.mock)
+        scored = score_jobs(
+            jobs=jobs,
+            profile=profile,
+            use_mock=args.mock,
+            no_llm=args.no_llm,
+        )
         print_ranked_table(scored)
         selected_job_id = _select_job_interactive(scored)
         if not selected_job_id:
@@ -191,7 +201,12 @@ def main() -> int:
         job = asyncio.run(fetch_job_details(selected_job_id))
         org_uid = asyncio.run(_resolve_live_org_uid())
 
-    draft = generate_draft(job=job, profile=profile, use_mock=args.mock)
+    draft = generate_draft(
+        job=job,
+        profile=profile,
+        use_mock=args.mock,
+        no_llm=args.no_llm,
+    )
     saved_path = save_draft_markdown(job_id=selected_job_id, job=job, draft=draft)
 
     print(f"\nDraft saved to: {saved_path}")

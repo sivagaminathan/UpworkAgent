@@ -121,6 +121,7 @@ def _extract_questions(job: dict[str, Any]) -> list[str]:
 
 async def fetch_job_details(job_id: str) -> dict[str, Any]:
     """Resolve org_uid and fetch full job details via upwork__find_jobs(action='get')."""
+    print(f"Fetching job details for {job_id}...", flush=True)
     async with open_upwork_session() as session:
         accounts_res = await session.call_tool("upwork__list_accounts", {})
         org_uid = _select_freelancer_org_uid(_extract_tool_json(accounts_res))
@@ -206,10 +207,16 @@ def generate_draft(
     job: dict[str, Any],
     profile: dict[str, Any],
     use_mock: bool = False,
+    no_llm: bool = False,
 ) -> ProposalDraft:
-    """Generate a ProposalDraft with Gemini, falling back cleanly on 504/timeout."""
+    """Generate a ProposalDraft with Gemini, falling back cleanly on 429/504/timeout."""
+    job_id = str(job.get("id") or "unknown")
+    print(f"Drafting proposal for {job_id}...", flush=True)
+
     if use_mock:
         return _fallback_draft(job, profile, "Mock local draft template")
+    if no_llm:
+        return _fallback_draft(job, profile, "Local draft template (--no-llm)")
 
     load_dotenv(ROOT_DIR / ".env", override=True)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -299,6 +306,11 @@ def main() -> int:
         action="store_true",
         help="Use mock job details and local fallback template (no network required).",
     )
+    parser.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="Skip Gemini calls and use the local draft template immediately.",
+    )
     args = parser.parse_args()
 
     if not args.job_id and not args.mock:
@@ -312,7 +324,7 @@ def main() -> int:
     else:
         job = asyncio.run(fetch_job_details(job_id))
 
-    draft = generate_draft(job=job, profile=profile, use_mock=args.mock)
+    draft = generate_draft(job=job, profile=profile, use_mock=args.mock, no_llm=args.no_llm)
     saved_path = save_draft_markdown(job_id=job_id, job=job, draft=draft)
     print(f"Draft saved to: {saved_path}")
     return 0
