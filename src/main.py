@@ -103,6 +103,7 @@ def _needs_policy_acknowledgment(preview: dict[str, Any]) -> bool:
 async def _call_confirm_preview(org_uid: str, preview_id: str) -> dict[str, Any]:
     """Invoke upwork__confirm_preview to finalize a previewed proposal."""
     confirm_payload = {
+        "action": "confirm",
         "org_uid": org_uid,
         "params": {
             "type": "proposal",
