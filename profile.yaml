@@ -1,0 +1,128 @@
+name: "Siva Sivasankaran"
+location: "Boston, MA"
+target_rate:
+  hourly_min: 75
+  hourly_preferred: 95
+  fixed_min: 500
+verified_payment_only: true
+
+skills:
+  languages:
+    - Python
+    - Java
+    - Go (Golang)
+    - TypeScript
+    - SQL
+    - Bash
+  backend_and_web:
+    - FastAPI
+    - Flask
+    - Spring Boot
+    - React
+    - REST APIs
+    - GraphQL
+    - gRPC
+    - SQLAlchemy
+    - Alembic
+    - PostgreSQL
+    - MySQL
+    - Redis
+  ai_and_automation:
+    - OpenAI API
+    - Anthropic Claude
+    - Google Gemini
+    - AI Agents & MCP (Model Context Protocol)
+    - LangChain / LangGraph
+    - RAG & Vector Databases
+    - n8n
+    - Make (Integromat)
+    - Zapier
+    - GoHighLevel (GHL)
+    - Spec-Driven AI Development (AGENTS.md)
+  qa_and_test_automation:
+    - Pytest
+    - Vitest
+    - Selenium WebDriver
+    - TestNG
+    - ReadyAPI
+    - Postman
+    - Leapwork
+    - EDI 834 & JSON/Swagger Validation
+    - CI/CD Test Pipelines
+  cloud_devops_observability:
+    - AWS (Terraform, Serverless)
+    - GCP
+    - Azure
+    - Docker & Docker Compose
+    - Kubernetes (Skaffold, Minikube)
+    - Render & Neon PostgreSQL
+    - GitHub Actions
+    - Jenkins
+    - OpenTelemetry
+    - Grafana / Prometheus / Tempo / Loki
+
+preferred_keywords:
+  # High-value backend, AI, & cloud roles
+  - "AI automation"
+  - "AI agent"
+  - "MCP"
+  - "n8n"
+  - "Make"
+  - "FastAPI"
+  - "Python backend"
+  - "Go / Golang"
+  - "REST API integration"
+  - "RAG"
+  - "LLM integration"
+  - "Kubernetes"
+  - "Terraform AWS"
+  # Fast-turnaround SaaS / CRM / QA gigs
+  - "GoHighLevel"
+  - "GHL automation"
+  - "SaaS workflow automation"
+  - "API integration"
+  - "Zapier"
+  - "Selenium"
+  - "Pytest"
+  - "QA automation"
+  - "test framework"
+  - "EDI 834"
+  - "OpenTelemetry"
+
+exclusions:
+  - "unpaid"
+  - "equity only"
+  - "commission only"
+  - "WordPress"
+  - "Wix"
+  - "Webflow"
+  - "PHP"
+  - "Laravel"
+  - "manual data entry"
+  - "cold calling"
+  - "virtual assistant"
+  - "crypto / NFT / meme coin"
+
+experience_summary: >
+  Software Engineer and QA Automation Consultant with 8+ years of experience building
+  backend services, REST/gRPC APIs, CI/CD pipelines, and test automation frameworks
+  across healthcare, IoT, and marketplace SaaS platforms (including Verily/Google Life Sciences,
+  CarGurus, PTC, and Amadeus). M.S. in Computer Science. Strong in Python (FastAPI, SQLAlchemy),
+  Java, Go, TypeScript/React, PostgreSQL, AWS (Terraform), Kubernetes, Docker, and observability
+  (OpenTelemetry, Grafana, Prometheus).
+
+  Recent hands-on highlights:
+  - CardPilot (2026): Full-stack, deterministic credit card rewards optimizer (FastAPI, 16-table
+    PostgreSQL, TypeScript React SPA, Render + Neon) with 299 automated tests (96.78% branch
+    coverage), OpenTelemetry/Grafana observability, and an automated GitHub Actions on-call
+    root-cause-analysis workflow. Live demo: cardpilot-web-dev.onrender.com | GitHub: github.com/sivagaminathan/cardpilot
+  - Highmark SaaS (Feb 2024–Present): Independent consulting delivering EDI 834 healthcare
+    enrollment automation (Java, Selenium, Python) and AI-assisted development workflows.
+  - CarGurus (2023): Provisioned AWS infrastructure with Terraform (~$2,000/month cloud cost
+    reduction), built API/workflow validations, and integrated Slack/Jira APIs into CI/CD.
+  - Verily / Google Life Sciences (2021–2023): Built Go/TypeScript microservice validations
+    (REST/gRPC) and local Kubernetes (Skaffold/Minikube) environments that cut cloud spend by 25%.
+
+  Also available for rapid-turnaround AI & SaaS workflow automation (n8n, Make, Zapier,
+  GoHighLevel, Stripe/Twilio/Slack/Google Workspace/Microsoft Graph APIs, and custom
+  LLM/RAG/MCP integrations).

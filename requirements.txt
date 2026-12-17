@@ -2,3 +2,4 @@ google-genai
 mcp
 python-dotenv
 pydantic
+pyyaml
