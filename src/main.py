@@ -87,12 +87,17 @@ async def _resolve_live_org_uid() -> str:
         return _select_freelancer_org_uid(_extract_tool_json(res))
 
 
-async def _call_manage_proposals_create(payload: dict[str, Any]) -> dict[str, Any]:
-    """Invoke upwork__manage_proposals(action='create') to obtain a preview."""
+async def _call_manage_proposals(payload: dict[str, Any]) -> dict[str, Any]:
+    """Invoke upwork__manage_proposals with the given payload."""
     async with open_upwork_session() as session:
         res = await session.call_tool("upwork__manage_proposals", payload)
         data = _extract_tool_json(res)
         return data if isinstance(data, dict) else {"raw": data}
+
+
+def _needs_policy_acknowledgment(preview: dict[str, Any]) -> bool:
+    """Return True if Upwork requires acknowledge_policy before creating a preview."""
+    return not _extract_preview_id(preview) and "acknowledge_policy" in json.dumps(preview).lower()
 
 
 async def _call_confirm_preview(org_uid: str, preview_id: str) -> dict[str, Any]:
@@ -241,7 +246,26 @@ def main() -> int:
             "status": "PREVIEW_CREATED",
         }
     else:
-        preview = asyncio.run(_call_manage_proposals_create(payload))
+        preview = asyncio.run(_call_manage_proposals(payload))
+        if _needs_policy_acknowledgment(preview):
+            policy_text = (
+                preview.get("raw_text")
+                or preview.get("message")
+                or json.dumps(preview, indent=2)
+            )
+            print("\n=== Upwork Policy Acknowledgment Required ===")
+            print(policy_text)
+            if not _prompt_confirm("\nI understand Upwork's policies. Acknowledge? [y/N]: "):
+                print(CANCEL_MESSAGE)
+                return 0
+            ack_res = asyncio.run(
+                _call_manage_proposals(
+                    {"action": "acknowledge_policy", "org_uid": org_uid}
+                )
+            )
+            print("\nPolicy acknowledged. Retrying proposal preview...")
+            print(json.dumps(ack_res, indent=2))
+            preview = asyncio.run(_call_manage_proposals(payload))
 
     print("\n=== Proposal Preview Returned ===")
     print(json.dumps(preview, indent=2))
