@@ -13,8 +13,9 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# Generated drafts
+# Generated drafts & local dumps
 drafts/
+tools_dump.json
 
 # OS / Editor
 .DS_Store
